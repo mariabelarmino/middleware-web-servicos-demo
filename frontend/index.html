@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Demo Middleware Web/Serviços</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; }
+        #resultado { margin-top: 20px; padding: 15px; border: 1px solid #ccc; white-space: pre-wrap; background-color: #f9f9f9; }
+        input[type="text"] { padding: 8px; width: 300px; margin-right: 10px; }
+        button { padding: 10px 15px; cursor: pointer; background-color: #007bff; color: white; border: none; }
+    </style>
+</head>
+<body>
+
+    <h2>Demonstração Prática: Processamento via Middleware</h2>
+    <p>Digite um nome e veja a API (Middleware) rotear a solicitação para o Serviço de Lógica.</p>
+
+    <input type="text" id="nomeInput" placeholder="Ex: Pedro ou Maria">
+    <button onclick="processarNome()">Processar via Middleware (Porta 5000)</button>
+
+    <h3>Resultado do Processamento:</h3>
+    <pre id="resultado">Aguardando solicitação...</pre>
+
+    <script>
+        // URL da nossa API Middleware (Porta 5000)
+        const MIDDLEWARE_URL = 'http://127.0.0.1:5000/processar';
+
+        async function processarNome() {
+            const nome = document.getElementById('nomeInput').value;
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.textContent = 'Enviando requisição REST para o Middleware (Porta 5000)...';
+
+            try {
+                const response = await fetch(MIDDLEWARE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nome: nome })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultadoDiv.textContent = 
+                        `STATUS: SUCESSO\n` +
+                        `Nome Original: ${data.nome_original}\n` +
+                        `Resultado do Serviço: ${data.resultado}\n` +
+                        `--------------------------\n` +
+                        `Orquestração:\n` +
+                        `1. Front-end chamou: ${data.middleware}\n` +
+                        `2. Middleware chamou: ${data.processado_por}`;
+                } else {
+                    resultadoDiv.textContent = `STATUS: ERRO (${response.status})\n` + 
+                                               `Erro do Middleware: ${data.erro}`;
+                }
+
+            } catch (error) {
+                resultadoDiv.textContent = `ERRO FATAL: Falha de conexão. Certifique-se de que o Middleware A e o Serviço B estão rodando.`;
+                console.error('Fetch error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
